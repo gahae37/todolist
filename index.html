@@ -960,16 +960,18 @@
   // ============ 바텀 시트 ============
   // 팝업 내용 전체(버튼 포함)를 스크롤 영역 하나에 담음
   function renderSheet() {
-    renderSheetContent();
     const el = document.getElementById('sheet');
+    renderSheetContent(el);
+    wrapSheetBody(el);
+  }
+  function wrapSheetBody(el) {
     const body = document.createElement('div');
     body.className = 'sheet-body';
     [...el.childNodes].forEach(n => body.appendChild(n));
     el.appendChild(body);
   }
 
-  function renderSheetContent() {
-    const el = document.getElementById('sheet');
+  function renderSheetContent(el) {
     const s = sheet;
 
     if (s.type === 'settings') {
@@ -1426,13 +1428,31 @@
   });
   document.addEventListener('change', e => {
     if (!sheet) return;
-    if (e.target.id === 'untilDate') { sheet.until = e.target.value || null; rerenderSheet(); }
+    if (e.target.id === 'untilDate') { sheet.until = e.target.value || null; patchSheetDates(); }
     if (e.target.id === 'dateInput' && e.target.value) {
       sheet.date = e.target.value;
       if (sheet.until && sheet.until < sheet.date) sheet.until = null;
-      rerenderSheet();
+      patchSheetDates();
     }
   });
+  // 아이폰은 달력을 열자마자 오늘 날짜가 들어가면서 change가 오는데, 이때 창을 새로 그리면
+  // 입력 칸이 사라져 달력이 바로 닫혀 버림. 그래서 입력 칸은 그대로 두고 달라지는 부분만 바꿈
+  function patchSheetDates() {
+    syncText();
+    const next = document.createElement('div');
+    renderSheetContent(next);
+    wrapSheetBody(next);
+    patchNode(document.querySelector('#sheet .sheet-body'), next.firstElementChild);
+  }
+  function patchNode(a, b) {
+    if (a.matches('textarea, #sheetText')) return; // 쓰고 있는 글과 늘어난 높이는 그대로
+    for (const { name } of [...a.attributes]) if (!b.hasAttribute(name)) a.removeAttribute(name);
+    for (const { name, value } of b.attributes) if (a.getAttribute(name) !== value) a.setAttribute(name, value);
+    if (a.matches('input[type="date"]')) { if (a.value !== b.value) a.value = b.value; return; }
+    if (a.children.length !== b.children.length) { a.innerHTML = b.innerHTML; return; }
+    if (!b.children.length) { if (a.textContent !== b.textContent) a.textContent = b.textContent; return; }
+    [...a.children].forEach((c, i) => patchNode(c, b.children[i]));
+  }
 
   // 메모 칸은 글 길이에 맞춰 늘어남 (저장은 '저장' 버튼으로)
   document.addEventListener('input', e => {
