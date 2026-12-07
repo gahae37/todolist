@@ -12,9 +12,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT/fonts/variable/woff2/SUIT-Variable.css" rel="stylesheet">
 <style>
   :root {
     --bg: #ffffff;
@@ -33,7 +35,7 @@
   body {
     min-height: 100vh; min-height: 100dvh;
     background: var(--page); color: var(--text);
-    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-family: "SUIT Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
   button { font: inherit; color: inherit; cursor: pointer; border: none; background: none; padding: 0; }
@@ -415,14 +417,14 @@
 
   /* ============ 미니멀 테마 (myDayLog와 같은 흰색·회색·검정) ============ */
   :root { --page: #f4f4f4; --soft: #f2f2f3; --line: #eeeeee; --text: #111111; --sub: #6f6f72; --muted: #a5a5a8; --good: #111111; }
-  body { font-family: "Work Sans", "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  body { font-family: "Work Sans", "SUIT Variable", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
   html, body { overscroll-behavior-y: contain; } /* 아래로 밀 때 새로고침되지 않게 */
   .app { max-width: 480px; min-height: 100vh; min-height: 100dvh; padding: 0; display: flex; flex-direction: column; }
 
   /* 회색 머리말 + 위로 둥근 흰 종이 */
   .hero { padding: calc(10px + env(safe-area-inset-top)) 20px 8px; background: var(--page); }
   .paper { flex: 1; padding: 16px 20px calc(104px + env(safe-area-inset-bottom)); background: #fff; border-radius: 28px 28px 0 0; }
-  .brand { font-weight: 600; }
+  .greet { max-width: 260px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-left: 2px; font-size: 14px; color: var(--sub); }
   .date-head h1 { font-size: 30px; font-weight: 500; letter-spacing: -1px; }
   .eyebrow { font-weight: 500; }
   .month-bar h1 { font-size: 24px; font-weight: 500; letter-spacing: -.6px; }
@@ -479,6 +481,110 @@
   .head-btn { color: var(--text); }
   .head-btn.danger { color: var(--sun); }
   .toast { background: #111; }
+
+  /* 설정 화면 (한 화면, myDayLog와 같은 모양) */
+  .overlay.setpage { align-items: stretch; justify-content: center; padding: 0; background: var(--page); }
+  .overlay.setpage .sheet { width: 100%; max-width: 480px; height: 100%; max-height: none; margin: 0 auto; padding: 0; border: 0; border-radius: 0; background: var(--page); box-shadow: none; animation: fade .2s ease; }
+  .overlay.setpage .sheet-body { display: flex; flex-direction: column; height: 100%; max-height: none; padding: 0; }
+  .set-head { flex: none; display: flex; align-items: center; gap: 18px; padding: calc(52px + env(safe-area-inset-top)) 22px 34px; }
+  .set-head h3 { margin: 0; font-size: 22px; font-weight: 500; line-height: 36px; }
+  .set-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin-left: -8px; }
+  .set-back svg { transform: rotate(90deg); }
+  .set-head + * { margin-top: 14px; }
+  .set-panel { flex: 1 0 auto; padding: 22px 16px calc(32px + env(safe-area-inset-bottom)); border-radius: 30px 30px 0 0; background: #fff; }
+  .set-panel .group, .set-panel .set-card { margin: 0 0 18px; border-radius: 28px; background: #f8f8f8; overflow: hidden; }
+  .set-panel .group { padding: 6px 0; }
+  .set-panel .line { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; margin: 0; padding: 0 22px; text-align: left; font-size: 13px; color: var(--text); }
+  .set-panel .line > span { flex: none; margin-right: auto; }
+  .set-panel .line em { font-style: normal; font-size: 12px; color: var(--sub); }
+  .set-panel .line .go { display: flex; color: var(--muted); transform: rotate(-90deg); }
+  .set-panel .line input { flex: 1; min-width: 0; padding: 8px 0; border: 0; border-radius: 0; background: none; box-shadow: none; outline: 0; text-align: right; font: inherit; font-size: 13px; color: var(--sub); }
+  .sheet .set-panel .line input[type=text], .sheet .set-panel .line input[type=text]:focus { border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: 0; }
+  .set-panel .line select { appearance: none; -webkit-appearance: none; padding: 10px 24px 10px 8px; margin-right: -22px; border: 0; background: none; outline: 0; text-align: right; text-align-last: right; font: inherit; font-size: 12px; color: var(--sub); position: relative; z-index: 1; }
+  .set-panel .updown { flex: none; color: var(--muted); pointer-events: none; }
+  .month-bar h1 { font-size: 30px; letter-spacing: -1px; }
+  .month-bar h1 small { margin-left: 6px; font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+  .date-head h1, .panel-head h2 { display: flex; align-items: baseline; gap: 8px; letter-spacing: -1px; }
+  .date-head h1 small, .panel-head h2 small { font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+  .date-head h1 { font-size: 34px; }
+  .eyebrow { margin-bottom: 2px; }
+  /* 할 일 목록(첫 화면·월 달력 아래 공통): 글씨·체크칸을 작게, 체크칸과 글씨 사이를 좁게 */
+  .todo { gap: 0; }
+  .box { width: 30px; height: 38px; margin: 0 2px 0 -8px; }
+  /* 체크박스: 회색 테두리 동그라미, 완료하면 검정으로 채움 */
+  .box span { width: 13px; height: 13px; border-radius: 50%; border: 1.4px solid #c9c9cd; color: #fff; }
+  .box span svg { width: 7px; height: 7px; }
+  .done .box span, .box.on span { background: #111; border-color: #111; }
+  .todo-main { min-height: 38px; padding: 9px 0; }
+  .todo-main .t { font-size: 13px; }
+  .meta { font-size: 11px; margin-top: 2px; }
+  .todos { margin-left: 14px; }
+  .cat-name { font-size: 13px; font-weight: 400; }
+  .detail-title .box { margin-top: -4px; }
+  .set-panel .set-info { padding: 20px 22px; }
+  .set-panel .set-row { padding: 18px 22px; }
+  .set-panel .hint { padding: 0 8px; }
+
+  /* ============ 할 일 입력창 (myDayLog와 같은 모양): 화면 가득 올라오는 흰 종이 ============ */
+  .round { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: #fdfdfd; border: 1px solid #dedede; box-shadow: 0 5px 14px rgba(0, 0, 0, .05); }
+  .head-btn.round { width: 42px; height: 42px; color: var(--text); }
+  .close-btn + h3 { flex: 1; }
+  .overlay.page { align-items: flex-end; padding: calc(34px + env(safe-area-inset-top)) 0 0; }
+  .overlay.page.kb { padding-top: 10px; padding-bottom: 0; }
+  .overlay.page .sheet { max-width: 480px; height: 100%; border-radius: 40px 40px 0 0; padding: 16px 0 0; animation: rise .28s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes rise { from { transform: translateY(60px); opacity: .5; } }
+  .overlay.page .sheet-body { padding: 0 26px calc(40px + env(safe-area-inset-bottom)); }
+  .overlay.page .sheet-head { margin: 0 -10px 14px; gap: 2px; }
+  .overlay.page .head-btn.round { width: 52px; height: 52px; border-color: #f4f4f4; box-shadow: 0 8px 26px rgba(0, 0, 0, .08); }
+  .save-btn { margin-left: 6px; }
+  .save-btn.empty { color: #b3b3b6; }
+  .cat-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 2px 0 10px 0; }
+  .cat-tabs .fadd { width: 22px; height: 22px; margin: 0 0 0 4px; border-color: #c9c4be; }
+  .sheet input[type=text].big-title { padding: 8px 2px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; font-size: 26px; }
+  .sheet input[type=text].big-title:focus { background: none; border-color: #d6d6d8; }
+  .when { display: flex; align-items: center; min-height: 54px; gap: 12px; font-size: 14px; }
+  .when > span { margin-right: auto; color: var(--sub); }
+  .when-date { cursor: pointer; padding: 8px 0; }
+  .switch { position: relative; width: 62px; height: 30px; border-radius: 999px; background: #d9d9dd; transition: background .2s; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 36px; height: 24px; border-radius: 999px; background: #fff; transition: transform .2s; }
+  .switch.on { background: #000; }
+  .switch.on::after { transform: translateX(20px); }
+  .frow { display: flex; align-items: center; gap: 18px; width: 100%; min-height: 56px; margin-top: 6px; font-size: 14px; }
+  .frow > svg { color: var(--sub); }
+  .frow b { font-weight: 400; }
+  .frow span { margin-right: auto; color: var(--sub); }
+  .durs { display: flex; gap: 7px; margin: 0 0 8px; }
+  .durs > * { flex: 1; min-width: 0; height: 42px; display: flex; align-items: center; justify-content: center; border-radius: 13px; background: #f2f2f5; font-size: 12px; color: var(--sub); white-space: nowrap; }
+  .durs > .on { background: #000; color: #fff; font-weight: 600; }
+  .overlay.page .time-row .time-pick { margin: 0; justify-content: flex-end; }
+  .overlay.page .days { margin: 4px 0 8px; }
+  .overlay.page .hint.until-hint { margin: 2px 2px 8px; }
+  .overlay.page textarea#memo { display: block; width: 100%; min-height: 110px; margin-top: 2px; padding: 14px 16px; border: 1px solid transparent; border-radius: 16px; background: #f2f2f5; font-size: 16px; line-height: 1.6; }
+  .overlay.page textarea#memo:focus { background: var(--soft); border-color: transparent; box-shadow: none; outline: 0; }
+
+  /* 카테고리 편집·새 카테고리: 글씨·색 표·버튼을 작게 */
+  .cat-form .sheet-head { min-height: 32px; margin-bottom: 8px; }
+  .cat-form h3 { font-size: 14px; }
+  .cat-form .head-btn { width: 32px; height: 32px; }
+  .cat-form .head-btn svg { width: 17px; height: 17px; }
+  .sheet .cat-form input[type=text].big-title { padding: 4px 2px; font-size: 17px; }
+  .cat-form .label { margin: 14px 0 6px; font-size: 11px; }
+  .cat-form .swatches { gap: 9px; padding: 3px; }
+  .cat-form .swatch { width: 22px; height: 22px; }
+  .cat-form .swatch.on { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px color-mix(in srgb, var(--c) 80%, #555); }
+  .cat-form .sheet-actions { gap: 6px; margin-top: 16px; }
+  .cat-form .btn { height: 36px; padding: 0 16px; font-size: 13px; }
+
+  /* 첫 화면 카테고리 고르기: 작은 색 점 + 이름만 (고른 것은 진하게) */
+  .filters { margin-top: 8px; align-items: center; }
+  .progress + .filters { margin-top: 22px; }
+  .filters { margin-bottom: 0; }
+  .fade[data-swipe="day"] > .cat:first-child { padding-top: 8px; }
+  .filters .filter-scroll { flex: 0 1 auto; gap: 4px 6px; }
+  .ftab { flex: none; display: inline-flex; align-items: center; height: 30px; padding: 0 13px; border-radius: 999px; font-size: 12.5px; font-weight: 300; color: var(--sub); background: #f2f2f5; white-space: nowrap; transition: background .15s, color .15s; }
+  .ftab.on { background: color-mix(in srgb, var(--c) 62%, #fff); color: var(--text); font-weight: 400; }
+  .filters .fadd { width: 22px; height: 22px; margin: 0 0 0 4px; border-color: #c9c4be; }
+  .filters.folded .filter-scroll { max-height: 30px; }
 </style>
 </head>
 <body>
@@ -490,6 +596,11 @@
 <script>
   // ============ 상수 ============
   const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  const DOW_EN = ['s', 'm', 't', 'w', 't', 'f', 's'];
+  const EN_DAY = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  // 날짜 제목: 'dec. 7' + 작게 'monday'
+  const dateTitle = d => `${MONTHS[d.getMonth()]} ${d.getDate()}<small>${EN_DAY[d.getDay()]}</small>`;
+  const MONTHS = ['jan.', 'feb.', 'mar.', 'apr.', 'may.', 'jun.', 'jul.', 'aug.', 'sep.', 'oct.', 'nov.', 'dec.'];
   const COLORS = ['#F4A7B9', '#F8C4A0', '#F5DC8E', '#B5D8A6', '#A8D8E0', '#A9BFEA', '#C7B6E8', '#C9C4BE'];
   // 이전 버전의 원색 → 파스텔로 변환
   const OLD_TO_PASTEL = {
@@ -497,6 +608,7 @@
     '#51cf66': '#B5D8A6', '#20c997': '#A8D8E0', '#339af0': '#A8D8E0', '#5c7cfa': '#A9BFEA',
     '#9775fa': '#C7B6E8', '#868e96': '#C9C4BE',
   };
+  const REPEAT_EN = { none: 'never', daily: 'daily', weekly: 'weekly', monthly: 'monthly', weekdays: 'custom' };
   const REPEATS = [['none', '안 함'], ['daily', '매일'], ['weekly', '매주'], ['monthly', '매달'], ['weekdays', '요일 지정']];
   const KEY = 'todolist.v2';
 
@@ -579,6 +691,19 @@
 
   // ============ 서버 동기화 (Vercel + Redis) ============
   // 동기화 코드를 넣으면 켜지고, 없으면 예전처럼 이 폰에만 저장됨. 폰 저장소는 오프라인용 사본으로 계속 씀.
+  // ============ 꾸미기 설정 (이 기기에만 저장) ============
+  const PREFKEY = 'todolist.prefs';
+  const prefs = { name: '', weekStart: 0 };
+  const weekCol = d => (d.getDay() - prefs.weekStart + 7) % 7; // 달력에서 몇 번째 칸인지
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREFKEY) || '{}')); } catch {}
+  const savePrefs = () => { try { localStorage.setItem(PREFKEY, JSON.stringify(prefs)); } catch {} };
+  // 지금 시각에 맞는 인사: 5~12시 아침, 12~18시 오후, 18~22시 저녁, 22~5시 밤
+  function greeting() {
+    const h = new Date().getHours();
+    const base = h >= 5 && h < 12 ? 'good morning' : h >= 12 && h < 18 ? 'good afternoon' : h >= 18 && h < 22 ? 'good evening' : 'good night';
+    const name = String(prefs.name || '').trim();
+    return name ? `${base}, ${name} !` : `${base} !`;
+  }
   const SYNCKEY = 'todolist.syncKey';
   let syncState = getLS(SYNCKEY) ? 'idle' : 'off'; // off | idle | ok | offline | badkey
   let pushTimer = null, pushing = false;
@@ -588,7 +713,7 @@
     headers: { 'x-sync-key': key || getLS(SYNCKEY) || '', 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
   });
-  function setSyncState(s) { syncState = s; if (sheet && sheet.type === 'settings') rerenderSheet(); }
+  function setSyncState(s) { syncState = s; if (sheet && sheet.type === 'settings' && sheet.page !== 'custom') rerenderSheet(); }
   function normalize(d) {
     d.categories.forEach(c => { c.color = OLD_TO_PASTEL[String(c.color).toLowerCase()] || c.color; });
     d.todos.forEach(t => { t.memo = t.memo || ''; t.done = t.done || {}; t.days = t.days || []; });
@@ -815,16 +940,17 @@
   function renderDay() {
     const sd = parse(selected);
     const tk = todayKey();
-    const weekStart = addDays(selected, -sd.getDay());
+    const weekStart = addDays(selected, -weekCol(sd));
 
     const week = [0, 1, 2, 3, 4, 5, 6].map(i => {
       const k = addDays(weekStart, i);
       const list = todosOn(k);
       const left = list.filter(t => !isDone(t, k)).length;
       const st = !list.length ? '' : left ? 'left' : 'all';
-      const cls = ['wd', k === tk && 'today', k === selected && 'selected', i === 0 && 'sun', i === 6 && 'sat'].filter(Boolean).join(' ');
+      const dw = parse(k).getDay();
+      const cls = ['wd', k === tk && 'today', k === selected && 'selected', dw === 0 && 'sun', dw === 6 && 'sat'].filter(Boolean).join(' ');
       return `<button class="${cls}" data-action="selectDay" data-date="${k}">
-        <span class="w">${DOW[i]}</span><span class="n">${parse(k).getDate()}</span><span class="st ${st}"></span></button>`;
+        <span class="w">${DOW_EN[dw]}</span><span class="n">${parse(k).getDate()}</span><span class="st ${st}"></span></button>`;
     }).join('');
 
     // 선택한 카테고리만 보여 주기
@@ -835,19 +961,6 @@
     const doneCount = items.filter(t => isDone(t, selected)).length;
     const pct = items.length ? Math.round(doneCount / items.length * 100) : 0;
 
-    // 접혀 있을 때 선택한 카테고리가 가려지지 않도록 앞으로
-    const chipCats = chipsFolded && filter !== 'all'
-      ? [...visibleCats, ...liveCats.filter(c => c.id !== filter)] : liveCats;
-    const filters = `
-      <div class="filters${chipsFolded ? ' folded' : ''}">
-        <div class="filter-scroll">
-          <button class="fchip${filter === 'all' ? ' on' : ''}" data-action="filter" data-id="all">전체</button>
-          ${chipCats.map(c => `<button class="fchip${filter === c.id ? ' on' : ''}" style="--c:${c.color}" data-action="filter" data-id="${c.id}"><i></i>${esc(c.name)}</button>`).join('')}
-        </div>
-        <button class="fold-chips" data-action="foldChips" hidden aria-label="카테고리 목록 접기·펼치기">${icon('down', 18, 2)}</button>
-        <button class="fadd" data-action="addCat" aria-label="카테고리 추가">${icon('plus', 18, 2)}</button>
-      </div>`;
-
     const sections = renderSections(selected, visibleCats, { withNone: filter === 'all' });
 
     const isToday = selected === tk;
@@ -855,7 +968,7 @@
     return `
       <div class="hero">
       <div class="bar">
-        <span class="brand">TodoList</span>
+        <span class="greet">${esc(greeting())}</span>
         <div class="actions">
           ${isToday ? '' : `<button class="pill" data-action="selectDay" data-date="${tk}">오늘</button>`}
           <button class="icon-btn" data-action="openMonth" aria-label="월 달력 보기">${icon('calendar')}</button>
@@ -863,13 +976,13 @@
         </div>
       </div>
       ${reminder ? `<div class="reminder">
-        <button class="reminder-main" data-action="openSettings">${icon('download', 16, 2)}<span>${reminder}</span><b>백업하기</b></button>
+        <button class="reminder-main" data-action="openBackup">${icon('download', 16, 2)}<span>${reminder}</span><b>백업하기</b></button>
         <button class="reminder-x" data-action="snoozeBackup" aria-label="나중에">${icon('close', 14, 2)}</button>
       </div>` : ''}
       <div class="date-head">
-        <div class="eyebrow">${isToday ? '오늘' : `${sd.getFullYear()}년`}</div>
+        <div class="eyebrow">${isToday ? 'today' : sd.getFullYear()}</div>
         <label class="date-jump date-chip">
-          <h1>${sd.getMonth() + 1}월 ${sd.getDate()}일 ${DOW[sd.getDay()]}요일</h1>${icon('down', 18, 2)}
+          <h1>${dateTitle(sd)}</h1>${icon('down', 18, 2)}
           <input type="date" id="jumpDate" value="${selected}" aria-label="다른 날짜로 이동">
         </label>
       </div>
@@ -880,9 +993,8 @@
         <div class="week-days">${week}</div>
         <button class="icon-btn" data-action="moveWeek" data-n="7" aria-label="다음 주">${icon('right', 18)}</button>
       </div>
-      ${filters}
+      ${items.length ? `<div class="progress"><span>${doneCount}/${items.length}</span><div class="track"><i style="width:${pct}%"></i></div><span>${pct}%</span></div>` : ''}
       <div class="fade" data-swipe="day">
-        ${items.length ? `<div class="progress"><span>${doneCount}/${items.length}</span><div class="track"><i style="width:${pct}%"></i></div><span>${pct}%</span></div>` : ''}
         ${sections || '<div class="empty-all">아래 + 버튼으로 할 일을 추가해 보세요</div>'}
       </div>
       </div>
@@ -950,7 +1062,7 @@
   function updateChipFold() {
     const sc = document.querySelector('.filter-scroll'), btn = document.querySelector('.fold-chips');
     if (!sc || !btn) return;
-    btn.hidden = sc.scrollHeight <= 40;
+    btn.hidden = sc.scrollHeight <= 34;
   }
 
   // ============ 화면: 월 달력 ============
@@ -972,8 +1084,8 @@
     const first = new Date(y, m, 1);
     const tk = todayKey();
     // 펼침: 한 달 전체 / 접힘: 고른 날이 있는 한 주만
-    const start = monthFolded ? parse(addDays(selected, -parse(selected).getDay())) : new Date(y, m, 1 - first.getDay());
-    const weeks = monthFolded ? 1 : Math.ceil((first.getDay() + new Date(y, m + 1, 0).getDate()) / 7);
+    const start = monthFolded ? parse(addDays(selected, -weekCol(parse(selected)))) : new Date(y, m, 1 - weekCol(first));
+    const weeks = monthFolded ? 1 : Math.ceil((weekCol(first) + new Date(y, m + 1, 0).getDate()) / 7);
 
     let cells = '';
     for (let i = 0; i < weeks * 7; i++) {
@@ -994,7 +1106,7 @@
       <div class="month-bar">
         <button class="icon-btn" data-action="closeMonth" aria-label="돌아가기">${icon('left')}</button>
         <label class="date-jump date-chip">
-          <h1>${y}년 ${m + 1}월</h1>${icon('down', 16, 2)}
+          <h1>${MONTHS[m]}<small>${y}</small></h1>${icon('down', 16, 2)}
           <input type="date" id="jumpDate" value="${selected}" aria-label="다른 날짜로 이동">
         </label>
         <button class="pill" data-action="thisMonth">오늘</button>
@@ -1006,7 +1118,7 @@
         <div class="month-card">
         <button class="side-arrow prev" data-action="moveMonth" data-n="-1" aria-label="이전 달">${icon('left', 20)}</button>
         <button class="side-arrow next" data-action="moveMonth" data-n="1" aria-label="다음 달">${icon('right', 20)}</button>
-        <div class="dow">${DOW.map((n, i) => `<div class="${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${n}</div>`).join('')}</div>
+        <div class="dow">${DOW_EN.map((_, c) => { const i = (c + prefs.weekStart) % 7; return `<div class="${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${DOW_EN[i]}</div>`; }).join('')}</div>
         <div class="grid" data-swipe="month">${cells}</div>
         <button class="month-fold" data-action="foldMonth">
           <span class="${monthFolded ? '' : 'up'}">${icon('down', 16, 2)}</span>${monthFolded ? '달력 펼치기' : '달력 접기'}
@@ -1016,8 +1128,8 @@
         <div class="day-panel">
           <div class="panel-head">
             <div>
-              <div class="eyebrow">${selected === tk ? '오늘' : `${sd.getFullYear()}년`}</div>
-              <h2>${md(selected)} ${DOW[sd.getDay()]}요일</h2>
+              <div class="eyebrow">${selected === tk ? 'today' : sd.getFullYear()}</div>
+              <h2>${dateTitle(sd)}</h2>
             </div>
             <button class="pill" data-action="goDay">이 날 보기 ›</button>
           </div>
@@ -1036,6 +1148,8 @@
   // ============ 바텀 시트 ============
   // 팝업 내용 전체(버튼 포함)를 스크롤 영역 하나에 담음
   function renderSheet() {
+    document.getElementById('overlay').classList.toggle('page', sheet.type === 'todo'); // 할 일 창은 화면 가득
+    document.getElementById('overlay').classList.toggle('setpage', sheet.type === 'settings'); // 설정은 한 화면
     const el = document.getElementById('sheet');
     renderSheetContent(el);
     wrapSheetBody(el);
@@ -1051,10 +1165,35 @@
     const s = sheet;
 
     if (s.type === 'settings') {
-      el.innerHTML = `
-        <div class="grab"></div>
-        <h3>설정</h3>
-        <div class="label">동기화</div>
+      const head = title => `<div class="set-head">
+          <button class="set-back" data-action="${s.page ? 'setPage' : 'closeSheet'}" data-v="" aria-label="뒤로">${icon('down', 24, 1.8)}</button>
+          <h3>${title}</h3></div>
+        <div class="set-panel">`;
+      const foot = '</div>';
+      const row = (page, name, value) => `<button class="line" data-action="setPage" data-v="${page}"><span>${name}</span><em>${value}</em><i class="go">${icon('down', 16, 1.6)}</i></button>`;
+      if (!s.page) {
+        el.innerHTML = `${head('settings')}
+        <div class="group">
+          ${row('backup', 'backup', lastBackupText())}
+          ${row('sync', 'sync', getLS(SYNCKEY) ? 'on' : 'off')}
+          ${row('custom', 'customize', '')}
+        </div>${foot}`;
+        return;
+      }
+      if (s.page === 'custom') {
+        const updown = '<svg class="updown" width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 5.5 5 2l3.5 3.5M1.5 10.5 5 14l3.5-3.5"/></svg>';
+        el.innerHTML = `${head('customize')}
+        <div class="group">
+          <label class="line"><span>display name</span><input type="text" data-pref="name" maxlength="12" placeholder="none" value="${esc(prefs.name)}" autocomplete="off" enterkeyhint="done"></label>
+        </div>
+        <div class="group">
+          <label class="line"><span>week starts on</span><select data-pref="weekStart">${[[0, 'sunday'], [1, 'monday']].map(([v, t]) => `<option value="${v}"${prefs.weekStart === v ? ' selected' : ''}>${t}</option>`).join('')}</select>${updown}</label>
+        </div>
+        <div class="hint">이름은 상단 인사말 'good morning, 이름 !'에 보여요. 이 설정들은 이 기기에만 저장돼요.</div>${foot}`;
+        return;
+      }
+      if (s.page === 'sync') {
+        el.innerHTML = `${head('sync')}
         <div class="set-card">
           <div class="set-info"><div>서버 저장 <b>${syncText_()}</b></div>
             ${getLS(SYNCKEY) ? `<span class="code-line">연결된 코드 <b class="code-val">${s.showCode ? esc(getLS(SYNCKEY)) : '••••••••'}</b>
@@ -1064,8 +1203,10 @@
             <div><b>동기화 연결 끊기</b><span>코드는 한 번 연결하면 바꿀 수 없어요. 잘못 넣었을 때만 끊고 다시 연결하세요</span></div></button>`
             : `<button class="set-row" data-action="openSync">${icon('repeat', 20)}
             <div><b>동기화 코드 입력</b><span>코드를 넣으면 앱을 지우거나 폰을 바꿔도 데이터가 남아요</span></div></button>`}
-        </div>
-        <div class="label">백업</div>
+        </div>${foot}`;
+        return;
+      }
+      el.innerHTML = `${head('backup')}
         <div class="set-card">
           <div class="set-info">
             <div>마지막 백업 <b>${lastBackupText()}</b></div>
@@ -1076,11 +1217,7 @@
           <button class="set-row" data-action="importBackup">${icon('upload', 20)}
             <div><b>백업 가져오기</b><span>백업 파일로 할 일을 전부 되돌려요</span></div></button>
         </div>
-        <div class="hint">백업 파일은 폰 밖(카톡, 클라우드)에 보관해야 안전해요. 7일 동안 백업하지 않으면 첫 화면에서 알려 드려요.</div>
-        <div class="sheet-actions">
-          <span class="spacer"></span>
-          <button class="btn primary" data-action="closeSheet">닫기</button>
-        </div>`;
+        <div class="hint">백업 파일은 폰 밖(카톡, 클라우드)에 보관해야 안전해요. 7일 동안 백업하지 않으면 첫 화면에서 알려 드려요.</div>${foot}`;
       return;
     }
 
@@ -1099,83 +1236,73 @@
       return;
     }
 
-    if (s.type === 'todo') {
+    if (s.type === 'todo') { // 할 일 입력창은 영어 표기 (myDayLog와 같은 모양, event/todo 구분 없음)
       const sd = parse(s.date);
       const customUntil = s.until && s.until !== addDays(s.date, 6) && s.until !== addDays(s.date, 29);
-      let hint = `${sd.getMonth() + 1}월 ${sd.getDate()}일`;
+      const day = d => EN_DAY[d.getDay()];
+      const shortDate = k => { const d = parse(k); return `${d.getMonth() + 1}/${d.getDate()}`; };
+      const timeRow = (name, id, value) => {
+        const [th, tm] = value.split(':').map(Number);
+        const opt = (v, text, cur) => `<option value="${v}"${v === cur ? ' selected' : ''}>${text}</option>`;
+        return `<div class="when time-row"><span>${name}</span><div class="time-pick">
+          <select class="tsel" id="${id}Ampm" aria-label="${name} AM or PM">${opt(0, 'AM', th < 12 ? 0 : 1)}${opt(1, 'PM', th < 12 ? 0 : 1)}</select>
+          <select class="tsel" id="${id}Hour" aria-label="${name} hour">${Array.from({ length: 12 }, (_, i) => opt(i + 1, i + 1, th % 12 || 12)).join('')}</select>
+          <span>:</span>
+          <select class="tsel" id="${id}Min" aria-label="${name} minute">${Array.from({ length: 60 }, (_, i) => opt(i, pad(i), tm)).join('')}</select>
+        </div></div>`;
+      };
+      const catList = data.categories.filter(c => catLive(c, s.date) || c.id === s.catId);
+      let hint = '';
       if (s.repeat !== 'none') {
-        const base = repeatBase({ ...s, days: [...s.days] });
-        hint += `부터 ${base || '요일을 선택하세요'}`;
-        if (base && s.until) { const u = parse(s.until); hint += ` · ${u.getMonth() + 1}월 ${u.getDate()}일까지`; }
+        const days = [...s.days].sort().map(d => EN_DAY[d]).join(', ');
+        hint = { daily: 'every day', weekly: `every ${day(sd)}`, monthly: `monthly on day ${sd.getDate()}`, weekdays: days ? `every ${days}` : 'choose days' }[s.repeat]
+          + ` from ${shortDate(s.date)}${s.until ? ` to ${shortDate(s.until)}` : ''} · notes show on every repeat`;
       }
       el.innerHTML = `
         <div class="sheet-head">
-          <h3>${s.id ? '할 일' : '새 할 일'}</h3>
-          <button class="head-btn eye-btn${s.hideInMonth ? ' on' : ''}" data-action="sheetHide" aria-label="${s.hideInMonth ? '월 달력에 표시하기' : '월 달력에서 숨기기'}" aria-pressed="${!!s.hideInMonth}">${icon(s.hideInMonth ? 'eyeoff' : 'eye', 21)}</button>
-          <button class="head-btn star-btn${s.important ? ' on' : ''}" data-action="sheetImp" aria-label="${s.important ? '중요 해제' : '중요 표시'}" aria-pressed="${!!s.important}">${icon('star', 21)}</button>
-          ${s.id ? `<button class="head-btn danger" data-action="deleteTodo" aria-label="삭제">${icon('trash', 20)}</button>` : ''}
-          <button class="head-btn" data-action="closeSheet" aria-label="닫기">${icon('close', 20)}</button>
+          <button class="head-btn round close-btn" data-action="closeSheet" aria-label="close">${icon('close', 20, 1.6)}</button>
+          <h3 aria-label="${s.id ? 'edit' : 'new'}"></h3>
+          <button class="head-btn eye-btn${s.hideInMonth ? ' on' : ''}" data-action="sheetHide" aria-label="${s.hideInMonth ? 'show in calendar' : 'hide from calendar'}" aria-pressed="${!!s.hideInMonth}">${icon(s.hideInMonth ? 'eyeoff' : 'eye', 21)}</button>
+          <button class="head-btn star-btn${s.important ? ' on' : ''}" data-action="sheetImp" aria-label="important" aria-pressed="${!!s.important}">${icon('star', 21)}</button>
+          ${s.id ? `<button class="head-btn danger" data-action="deleteTodo" aria-label="delete">${icon('trash', 20)}</button>` : ''}
+          <button class="head-btn round save-btn${s.text.trim() ? '' : ' empty'}" data-action="saveSheet" aria-label="save">${icon('check', 22, 1.5)}</button>
         </div>
-        <input type="text" id="sheetText" placeholder="할 일을 입력하세요" value="${esc(s.text)}" autocomplete="off" enterkeyhint="done">
-        <div class="label">카테고리 <span class="opt">(선택)</span></div>
-        <div class="chips">
-          <button class="chip${!s.catId ? ' on' : ''}" data-action="sheetCat" data-id="">없음</button>
-          ${data.categories.filter(c => catLive(c, s.date) || c.id === s.catId).map(c =>
-          `<button class="chip${c.id === s.catId ? ' on' : ''}" style="--c:${c.color}" data-action="sheetCat" data-id="${c.id}"><i></i>${esc(c.name)}</button>`).join('')}
-          <button class="chip add-chip" data-action="newCatFromTodo" aria-label="새 카테고리 만들기">${icon('plus', 15, 2)}</button></div>
-        <div class="label">${s.repeat !== 'none' ? '시작 날짜' : '날짜'}</div>
-        <div class="chips">
-          <label class="chip date-chip on">
-            ${icon('calendar', 15, 2)}<span>${md(s.date)} (${DOW[sd.getDay()]})</span>
-            <input type="date" id="dateInput" value="${s.date}">
-          </label>
+        <div class="cat-tabs">
+          <button class="ftab${!s.catId ? ' on' : ''}" style="--c:#c9c4be" data-action="sheetCat" data-id="" aria-pressed="${!s.catId}">none</button>
+          ${catList.map(c => `<button class="ftab${c.id === s.catId ? ' on' : ''}" style="--c:${c.color}" data-action="sheetCat" data-id="${c.id}" aria-pressed="${c.id === s.catId}">${esc(c.name)}</button>`).join('')}
+          <button class="fadd" data-action="newCatFromTodo" aria-label="new category">${icon('plus', 12, 2)}</button>
         </div>
-        ${s.id ? `<div class="chips shift-row">
-          <button class="chip" data-action="sheetShift" data-n="1">하루 미루기</button>
-          <button class="chip" data-action="sheetShift" data-n="7">일주일 미루기</button>
+        <input type="text" id="sheetText" class="big-title" placeholder="title" value="${esc(s.text)}" autocomplete="off" enterkeyhint="done">
+
+        <div class="when">
+          <span>date</span>
+          <label class="date-chip when-date"><span>${sd.getFullYear()}/${pad(sd.getMonth() + 1)}/${pad(sd.getDate())} (${day(sd)})</span><input type="date" id="dateInput" value="${s.date}" aria-label="date"></label>
+        </div>
+        <div class="when"><span>time</span>
+          <button class="switch${s.time ? ' on' : ''}" data-action="sheetTimeToggle" role="switch" aria-checked="${!!s.time}" aria-label="time"></button></div>
+        ${s.time ? timeRow('at', 'tp', s.time) : ''}
+        ${s.id ? `<div class="durs">
+          <button data-action="sheetShift" data-n="1">+1 day</button>
+          <button data-action="sheetShift" data-n="7">+1 week</button>
         </div>` : ''}
-        <div class="label">시간</div>
-        <div class="chips">
-          <button class="chip${!s.time && !s.timePick ? ' on' : ''}" data-action="sheetTime" data-v="">시간 설정 안 함</button>
-          <button class="chip${s.time || s.timePick ? ' on' : ''}" data-action="sheetTimePick">
-            ${icon('clock', 15, 2)}<span>${s.time ? fmtTime(s.time) : '시간 고르기'}</span>
-          </button>
-        </div>
-        ${s.timePick ? (() => {
-          const [th, tm] = s.time ? s.time.split(':').map(Number) : [9, 0]; // 처음 열면 오전 9:00 (현재 시간이 아님)
-          const opt = (v, label, cur) => `<option value="${v}"${v === cur ? ' selected' : ''}>${label}</option>`;
-          return `<div class="time-pick">
-            <select id="tpAmpm" aria-label="오전 오후">${opt(0, '오전', th < 12 ? 0 : 1)}${opt(1, '오후', th < 12 ? 0 : 1)}</select>
-            <select id="tpHour" aria-label="시">${Array.from({ length: 12 }, (_, i) => opt(i + 1, i + 1, th % 12 || 12)).join('')}</select>
-            <span>:</span>
-            <select id="tpMin" aria-label="분">${Array.from({ length: 60 }, (_, i) => opt(i, pad(i), tm)).join('')}</select>
-            <button class="tp-ok" data-action="sheetTimeOk">확인</button>
-          </div>`;
-        })() : ''}
-        <div class="label">반복</div>
-        <div class="chips">${REPEATS.map(([v, n]) =>
-          `<button class="chip${v === s.repeat ? ' on' : ''}" data-action="sheetRepeat" data-v="${v}">${n}</button>`).join('')}</div>
+
+        <div class="frow">${icon('repeat', 21, 1.5)}<span>repeat</span><b>${REPEAT_EN[s.repeat]}</b></div>
+        <div class="durs">${REPEATS.map(([v]) => `<button class="${v === s.repeat ? 'on' : ''}" data-action="sheetRepeat" data-v="${v}">${REPEAT_EN[v]}</button>`).join('')}</div>
         ${s.repeat === 'weekdays' ? `<div class="days">${[0, 1, 2, 3, 4, 5, 6].map(d =>
-          `<button class="daybtn${s.days.has(d) ? ' on' : ''}${d === 0 ? ' sun' : d === 6 ? ' sat' : ''}" data-action="sheetDay" data-v="${d}">${DOW[d]}</button>`).join('')}</div>` : ''}
+          `<button class="daybtn${s.days.has(d) ? ' on' : ''}" data-action="sheetDay" data-v="${d}" aria-label="${EN_DAY[d]}">${DOW_EN[d]}</button>`).join('')}</div>` : ''}
         ${s.repeat !== 'none' ? `
-          <div class="label">언제까지</div>
-          <div class="chips">
-            <button class="chip${!s.until ? ' on' : ''}" data-action="sheetUntil" data-v="">계속</button>
-            <button class="chip${s.until === addDays(s.date, 6) ? ' on' : ''}" data-action="sheetUntil" data-v="${addDays(s.date, 6)}">1주</button>
-            <button class="chip${s.until === addDays(s.date, 29) ? ' on' : ''}" data-action="sheetUntil" data-v="${addDays(s.date, 29)}">한 달</button>
-            <label class="chip date-chip${customUntil ? ' on' : ''}">
-              ${icon('calendar', 15, 2)}<span>${customUntil ? `${parse(s.until).getMonth() + 1}월 ${parse(s.until).getDate()}일` : '날짜 고르기'}</span>
-              <input type="date" id="untilDate" min="${s.date}" value="${s.until || ''}">
-            </label>
-          </div>` : ''}
-        <div class="label">메모</div>
-        <textarea id="memo" placeholder="메모를 남겨 보세요 (선택)">${esc(s.memo || '')}</textarea>
-        <div class="hint">${hint}${s.repeat !== 'none' ? ' · 메모는 반복되는 모든 날에 같이 보여요' : ''}</div>
-        <div class="sheet-actions">
-          <span class="spacer"></span>
-          <button class="btn" data-action="closeSheet">취소</button>
-          <button class="btn primary" data-action="saveSheet">저장</button>
-        </div>`;
+          <div class="frow">${icon('calendar', 21, 1.5)}<span>until</span><b>${s.until ? shortDate(s.until) : 'forever'}</b></div>
+          <div class="durs until">
+            <button class="${!s.until ? 'on' : ''}" data-action="sheetUntil" data-v="">forever</button>
+            <button class="${s.until === addDays(s.date, 6) ? 'on' : ''}" data-action="sheetUntil" data-v="${addDays(s.date, 6)}">1 week</button>
+            <button class="${s.until === addDays(s.date, 29) ? 'on' : ''}" data-action="sheetUntil" data-v="${addDays(s.date, 29)}">1 month</button>
+            <label class="date-chip${customUntil ? ' on' : ''}"><span>${customUntil ? shortDate(s.until) : 'pick date'}</span>
+              <input type="date" id="untilDate" min="${s.date}" value="${s.until || ''}" aria-label="repeat until"></label>
+          </div>
+          <div class="hint until-hint">${hint}</div>` : ''}
+
+        <label class="frow" for="memo">${icon('memo', 21, 1.5)}<span>notes</span></label>
+        <textarea id="memo" aria-label="notes" placeholder="write a note">${esc(s.memo || '')}</textarea>`;
       autosize(el.querySelector('#memo'));
       return;
     }
@@ -1215,22 +1342,22 @@
     }
 
     // 카테고리
-    el.innerHTML = `
+    el.innerHTML = `<div class="cat-form">
       <div class="sheet-head">
-        <h3>${s.id ? '카테고리 편집' : '새 카테고리'}</h3>
-        <button class="head-btn eye-btn${s.hideInMonth ? ' on' : ''}" data-action="sheetHide" aria-label="${s.hideInMonth ? '월 달력에 표시하기' : '월 달력에서 숨기기'}" aria-pressed="${!!s.hideInMonth}">${icon(s.hideInMonth ? 'eyeoff' : 'eye', 21)}</button>
-        ${s.id ? `<button class="head-btn danger" data-action="deleteCat" aria-label="카테고리 삭제">${icon('trash', 20)}</button>` : ''}
-        <button class="head-btn" data-action="closeSheet" aria-label="닫기">${icon('close', 20)}</button>
+        <h3>${s.id ? 'edit category' : 'new category'}</h3>
+        <button class="head-btn eye-btn${s.hideInMonth ? ' on' : ''}" data-action="sheetHide" aria-label="${s.hideInMonth ? 'show in calendar' : 'hide from calendar'}" aria-pressed="${!!s.hideInMonth}">${icon(s.hideInMonth ? 'eyeoff' : 'eye', 21)}</button>
+        ${s.id ? `<button class="head-btn danger" data-action="deleteCat" aria-label="delete">${icon('trash', 20)}</button>` : ''}
+        <button class="head-btn" data-action="closeSheet" aria-label="close">${icon('close', 20)}</button>
       </div>
-      <input type="text" id="sheetText" placeholder="예: 운동, 공부, 독서" value="${esc(s.text)}" autocomplete="off" enterkeyhint="done">
-      <div class="label">색상</div>
+      <input type="text" id="sheetText" class="big-title" placeholder="name" value="${esc(s.text)}" autocomplete="off" enterkeyhint="done">
+      <div class="label">color</div>
       <div class="swatches">${COLORS.map(c =>
-        `<button class="swatch${c === s.color ? ' on' : ''}" style="--c:${c}" data-action="sheetColor" data-v="${c}" aria-label="색상 ${c}"></button>`).join('')}</div>
+        `<button class="swatch${c === s.color ? ' on' : ''}" style="--c:${c}" data-action="sheetColor" data-v="${c}" aria-label="color ${c}"></button>`).join('')}</div>
       <div class="sheet-actions">
         <span class="spacer"></span>
-        <button class="btn" data-action="closeSheet">취소</button>
-        <button class="btn primary" data-action="saveSheet">저장</button>
-      </div>`;
+        <button class="btn" data-action="closeSheet">cancel</button>
+        <button class="btn primary" data-action="saveSheet">save</button>
+      </div></div>`;
   }
 
   function autosize(ta) {
@@ -1361,8 +1488,10 @@
         if (t.done[selected]) delete t.done[selected]; else t.done[selected] = true;
         save(); break;
       }
-      case 'filter': filter = id; break;
+      case 'filter': filter = filter === id ? 'all' : id; break; // 고른 카테고리를 다시 누르면 전체로
       case 'openSettings': return openSheet({ type: 'settings' }, false);
+      case 'setPage': sheet.page = v || null; return renderSheet();
+      case 'openBackup': return openSheet({ type: 'settings', page: 'backup' }, false);
       case 'openSync': return getLS(SYNCKEY) ? undefined : openSheet({ type: 'sync', text: '' });
       case 'toggleCode': sheet.showCode = !sheet.showCode; return renderSheet(); // 연결된 코드 보기/숨기기
       case 'unlinkSync': // 잘못 연결했을 때만: 연결을 끊음 (이 기기의 할 일과 서버의 데이터는 그대로 남음)
@@ -1438,14 +1567,9 @@
       case 'sheetImp':
         syncText(); sheet.important = !sheet.important; renderSheet();
         return toast(sheet.important ? '중요 표시를 했어요' : '중요 표시를 뺐어요');
-      case 'sheetTime': sheet.time = null; sheet.timePick = false; return rerenderSheet();
-      case 'sheetTimePick': sheet.timePick = !sheet.timePick; return rerenderSheet();
-      case 'sheetTimeOk': { // 시·분을 직접 고르고 '확인'을 눌러야 시간이 정해짐
-        const h = Number(document.getElementById('tpHour').value) % 12 + (Number(document.getElementById('tpAmpm').value) ? 12 : 0);
-        sheet.time = `${pad(h)}:${pad(Number(document.getElementById('tpMin').value))}`;
-        sheet.timePick = false;
+      case 'sheetTimeToggle': // 켜면 오전 9:00부터
+        sheet.time = sheet.time ? null : '09:00';
         return rerenderSheet();
-      }
       case 'sheetRepeat': sheet.repeat = v; return rerenderSheet();
       case 'sheetUntil': sheet.until = v || null; return rerenderSheet();
       case 'sheetDay': { const d = Number(v); sheet.days.has(d) ? sheet.days.delete(d) : sheet.days.add(d); return rerenderSheet(); }
@@ -1530,8 +1654,26 @@
     [...a.children].forEach((c, i) => patchNode(c, b.children[i]));
   }
 
+  // 시간은 고르는 대로 반영
+  document.addEventListener('change', e => {
+    if (!sheet || !e.target.classList.contains('tsel')) return;
+    const h = Number(document.getElementById('tpHour').value) % 12 + (Number(document.getElementById('tpAmpm').value) ? 12 : 0);
+    sheet.time = `${pad(h)}:${pad(Number(document.getElementById('tpMin').value))}`;
+  });
+  document.addEventListener('input', e => { // 제목을 쓰면 저장(✓) 버튼이 진해짐
+    if (e.target.id === 'sheetText') document.querySelector('.save-btn')?.classList.toggle('empty', !e.target.value.trim());
+  });
+
   // 메모 칸은 글 길이에 맞춰 늘어남 (저장은 '저장' 버튼으로)
+  document.addEventListener('change', e => { // 고르는 설정
+    const key = e.target.dataset && e.target.dataset.pref;
+    if (!key || e.target.tagName !== 'SELECT') return;
+    prefs[key] = Number(e.target.value);
+    savePrefs(); render();
+  });
   document.addEventListener('input', e => {
+    const key = e.target.dataset && e.target.dataset.pref; // 이름은 쓰는 대로 반영
+    if (key && e.target.tagName === 'INPUT') { prefs[key] = e.target.value; savePrefs(); const g = document.querySelector('.greet'); if (g) g.textContent = greeting(); }
     if (e.target.id === 'memo') autosize(e.target);
   });
 
@@ -1738,9 +1880,29 @@
     render();
   });
 
+  // 노트북 터치패드: 두 손가락으로 가로로 밀면 주·달 넘기기 (한 번 밀 때 한 번만 넘어감)
+  let wheelX = 0, wheelLock = 0, wheelLast = 0;
+  document.addEventListener('wheel', e => {
+    const el = e.target.closest && e.target.closest('[data-swipe="month"], [data-swipe="week"]');
+    if (!el || sheet || Math.abs(e.deltaX) < Math.abs(e.deltaY)) return; // 세로 스크롤은 그대로
+    e.preventDefault();
+    if (Date.now() < wheelLock) return; // 밀고 난 뒤 관성으로 계속 들어오는 입력 무시
+    if (Date.now() - wheelLast > 200) wheelX = 0; wheelLast = Date.now(); // 잠시 멈췄다 밀면 처음부터 다시 셈
+    wheelX += e.deltaX;
+    if (Math.abs(wheelX) < 60) return;
+    const dir = wheelX > 0 ? 1 : -1;
+    wheelX = 0; wheelLock = Date.now() + 450;
+    if (el.dataset.swipe === 'week') selected = addDays(selected, dir * 7); else shiftMonthView(dir);
+    render();
+  }, { passive: false });
+
   // 자정이 지나면 '오늘' 표시 갱신
   let lastDay = todayKey();
   setInterval(() => { if (todayKey() !== lastDay) { lastDay = todayKey(); if (!sheet) render(); } }, 60 * 1000);
+  // 시간대가 바뀌면 인사도 바뀜
+  const refreshGreeting = () => { const el = document.querySelector('.greet'); if (el) el.textContent = greeting(); };
+  setInterval(refreshGreeting, 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshGreeting(); });
 
   render();
   pull();
