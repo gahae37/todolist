@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f4f4f4">
 <title>TodoList</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -13,6 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
 <style>
   :root {
@@ -411,6 +412,73 @@
   .detail-title .box { margin-top: -10px; }
   .detail-title h3 { margin: 0; flex: 1; font-size: 20px; line-height: 1.4; word-break: break-word; }
   .detail-title.done h3 { text-decoration: line-through; color: var(--muted); }
+
+  /* ============ 미니멀 테마 (myDayLog와 같은 흰색·회색·검정) ============ */
+  :root { --page: #f4f4f4; --soft: #f2f2f3; --line: #eeeeee; --text: #111111; --sub: #6f6f72; --muted: #a5a5a8; --good: #111111; }
+  body { font-family: "Work Sans", "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  html, body { overscroll-behavior-y: contain; } /* 아래로 밀 때 새로고침되지 않게 */
+  .app { max-width: 480px; min-height: 100vh; min-height: 100dvh; padding: 0; display: flex; flex-direction: column; }
+
+  /* 회색 머리말 + 위로 둥근 흰 종이 */
+  .hero { padding: calc(10px + env(safe-area-inset-top)) 20px 8px; background: var(--page); }
+  .paper { flex: 1; padding: 16px 20px calc(104px + env(safe-area-inset-bottom)); background: #fff; border-radius: 28px 28px 0 0; }
+  .brand { font-weight: 600; }
+  .date-head h1 { font-size: 30px; font-weight: 500; letter-spacing: -1px; }
+  .eyebrow { font-weight: 500; }
+  .month-bar h1 { font-size: 24px; font-weight: 500; letter-spacing: -.6px; }
+  .panel-head h2 { font-weight: 500; }
+  .pill { background: #fff; font-weight: 500; }
+  .reminder { margin: 4px 0 8px; background: #fff; color: var(--sub); }
+  .reminder-x { color: var(--muted); }
+
+  /* 주 달력·월 달력: 오늘은 검정 밑줄, 고른 날은 옅은 회색 원, 할 일 표시는 작은 속 빈 동그라미 */
+  .wd .w, .dow div { font-weight: 400; }
+  .wd .n, .cell .num { font-weight: 400; position: relative; isolation: isolate; }
+  .wd.today .n, .cell.today .num { background: none; font-weight: 600; }
+  .wd.today .n::after, .cell.today .num::after { content: ""; position: absolute; bottom: 1px; left: 50%; width: 14px; height: 2.5px; margin-left: -7px; border-radius: 2px; background: #111; }
+  .wd.selected .n, .cell.selected .num { background: #e9e9ea; color: var(--text) !important; font-weight: 600; }
+  .wd .st { width: 6px; height: 6px; }
+  .wd .st.left { background: #fff; box-shadow: inset 0 0 0 1.5px #9a9a9e; }
+  .wd .st.all { background: #111; }
+  .dow .sun, .cell.sun .num, .dow .sat, .cell.sat .num, .wd.sun .w, .wd.sat .w { color: var(--sub); }
+  .wd.sun .w, .wd.sat .w { color: var(--muted); }
+  .track { height: 3px; background: #e2e2e4; }
+  .progress { font-weight: 500; }
+  .month-handle span, .week-handle span { width: 34px; height: 4px; background: #d8d8da; }
+
+  /* 월 달력 칸: 색 띠 대신 작은 색 점 + 제목 */
+  .ev { display: flex; align-items: center; gap: 3px; padding: 0 2px; border: 0; border-radius: 0; background: none; text-overflow: clip; line-height: 1.5; }
+  .ev::before { content: ""; flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--c); }
+  .ev.done { opacity: .45; }
+
+  /* 월 달력 아래: 고른 날 카드 */
+  .day-panel { margin-top: 12px; padding: 18px 16px 14px; border: 0; border-radius: 24px; background: var(--soft); }
+  .cat + .cat { border-top-color: #e4e4e6; }
+  .month-sum { background: var(--soft); }
+  .cat.drop-target { background: color-mix(in srgb, var(--c) 10%, #fff); }
+
+  /* 카테고리 칩·버튼 */
+  .fchip, .chip { font-weight: 500; }
+  .fchip.on, .chip.on, .daybtn.on, .btn.primary { background: #111; color: #fff; }
+  .btn.primary.warn { background: #e06c6c; }
+  .btn { border-radius: 999px; }
+  .fadd, .add-chip { border-color: #d4d2ce; }
+  .chip { border-radius: 12px; padding: 0 12px; }
+  .label { font-weight: 500; }
+
+  /* 둥근 흰 버튼 (할 일 추가) */
+  .fab { width: 58px; height: 58px; background: #fdfdfd; color: #111; border: 1px solid #dedede; box-shadow: 0 8px 22px rgba(0, 0, 0, .12); }
+
+  /* 팝업 */
+  .overlay { background: rgba(0, 0, 0, .22); }
+  .sheet { border-radius: 32px; }
+  .sheet h3 { font-weight: 600; }
+  .sheet input[type=text], .sheet textarea { border-radius: 16px; }
+  .set-card, .del-opt { border-radius: 20px; }
+  .set-info, .set-row + .set-row { border-color: #e6e6e8; }
+  .head-btn { color: var(--text); }
+  .head-btn.danger { color: var(--sun); }
+  .toast { background: #111; }
 </style>
 </head>
 <body>
@@ -785,6 +853,7 @@
     const isToday = selected === tk;
     const reminder = backupReminder();
     return `
+      <div class="hero">
       <div class="bar">
         <span class="brand">TodoList</span>
         <div class="actions">
@@ -804,6 +873,8 @@
           <input type="date" id="jumpDate" value="${selected}" aria-label="다른 날짜로 이동">
         </label>
       </div>
+      </div>
+      <div class="paper">
       <div class="week" data-swipe="week">
         <button class="icon-btn" data-action="moveWeek" data-n="-7" aria-label="이전 주">${icon('left', 18)}</button>
         <div class="week-days">${week}</div>
@@ -813,6 +884,7 @@
       <div class="fade" data-swipe="day">
         ${items.length ? `<div class="progress"><span>${doneCount}/${items.length}</span><div class="track"><i style="width:${pct}%"></i></div><span>${pct}%</span></div>` : ''}
         ${sections || '<div class="empty-all">아래 + 버튼으로 할 일을 추가해 보세요</div>'}
+      </div>
       </div>
       <button class="fab" data-action="addTodo" data-id="${filter === 'all' ? '' : filter}" aria-label="할 일 추가">${icon('plus', 26, 2.2)}</button>`;
   }
@@ -918,6 +990,7 @@
     const dayList = renderSections(selected, data.categories, { onlyFilled: true });
 
     return `
+      <div class="hero">
       <div class="month-bar">
         <button class="icon-btn" data-action="closeMonth" aria-label="돌아가기">${icon('left')}</button>
         <label class="date-jump date-chip">
@@ -927,6 +1000,8 @@
         <button class="pill" data-action="thisMonth">오늘</button>
         <button class="icon-btn" data-action="openSettings" aria-label="설정·백업">${icon('gear', 21)}</button>
       </div>
+      </div>
+      <div class="paper">
       <div class="fade">
         <div class="month-card">
         <button class="side-arrow prev" data-action="moveMonth" data-n="-1" aria-label="이전 달">${icon('left', 20)}</button>
@@ -948,6 +1023,7 @@
           </div>
           ${dayList || '<div class="empty-day">이 날은 할 일이 없어요</div>'}
         </div>
+      </div>
       </div>
       <button class="fab" data-action="addTodo" data-id="" aria-label="할 일 추가">${icon('plus', 26, 2.2)}</button>`;
   }
