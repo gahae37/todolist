@@ -693,7 +693,7 @@
   // 동기화 코드를 넣으면 켜지고, 없으면 예전처럼 이 폰에만 저장됨. 폰 저장소는 오프라인용 사본으로 계속 씀.
   // ============ 꾸미기 설정 (이 기기에만 저장) ============
   const PREFKEY = 'todolist.prefs';
-  const prefs = { name: '', weekStart: 0, reminders: false, shortcutName: '투두보내기' };
+  const prefs = { name: '', weekStart: 0, reminders: false, shortcutName: '투두보내기', doneShortcutName: '투두완료' };
   const weekCol = d => (d.getDay() - prefs.weekStart + 7) % 7; // 달력에서 몇 번째 칸인지
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREFKEY) || '{}')); } catch {}
   const savePrefs = () => { try { localStorage.setItem(PREFKEY, JSON.stringify(prefs)); } catch {} };
@@ -1199,14 +1199,24 @@
           <div class="line"><span>send to reminders</span>
             <button class="switch${prefs.reminders ? ' on' : ''}" data-action="toggleReminders" role="switch" aria-checked="${prefs.reminders}" aria-label="send to reminders"></button></div>
           <label class="line"><span>shortcut name</span><input type="text" data-pref="shortcutName" maxlength="40" placeholder="투두보내기" value="${esc(prefs.shortcutName)}" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="done"></label>
+          <label class="line"><span>done shortcut</span><input type="text" data-pref="doneShortcutName" maxlength="40" placeholder="투두완료" value="${esc(prefs.doneShortcutName)}" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="done"></label>
         </div>
-        <div class="hint">켜 두면 시간을 정한 할 일을 저장할 때 단축어를 실행해서 미리알림에 알람 시간까지 넣어요. 새로 만들 때와 제목·날짜·시간을 바꿀 때만 보내요. 반복은 미리알림에 옮겨지지 않아요.<br><br>
+        <div class="hint">켜 두면 시간을 정한 할 일을 저장할 때 단축어를 실행해서 미리알림에 알람 시간까지 넣어요. 새로 만들 때와 제목·날짜·시간·반복을 바꿀 때만 보내요.<br><br>
           단축어 앱에서 위 이름으로 단축어를 만들어 주세요.<br>
           1. '텍스트 분할' — 단축어 입력을 '새로운 줄' 기준으로<br>
           2. '목록에서 항목 가져오기' — 첫 번째 항목 (제목)<br>
-          3. '목록에서 항목 가져오기' — 두 번째 항목 → '텍스트에서 날짜 가져오기' (알람 시간)<br>
+          3. '목록에서 항목 가져오기' — 두 번째 항목 → '입력에서 날짜 가져오기' (알람 시간)<br>
           4. '새로운 미리알림 추가' — 제목은 2번, '알림 받기' 켜고 날짜는 3번<br>
-          세 번째 줄부터는 메모가 들어 있어요. 필요하면 '목록에서 항목 가져오기'(범위 3~끝)로 미리알림 메모에 넣으세요.</div>${foot}`;
+          세 번째 줄은 반복이에요('안 함', '매일', '매주', '매달', '요일 지정 월,수,금'). 필요하면 '목록에서 항목 가져오기'(인덱스 3)와 '만약'으로 미리알림 반복을 정하세요.<br>
+          네 번째 줄부터는 메모예요. 필요하면 '목록에서 항목 가져오기'(범위 4~끝)로 미리알림 메모에 넣으세요.<br><br>
+          시간을 정한 할 일을 체크하면 'done shortcut' 이름의 단축어를 실행해서 제목과 날짜가 같은 미리알림을 완료로 바꿔요. 단축어 입력은 1줄 제목, 2줄 날짜(2026-12-10 형식)예요.<br>
+          1. '텍스트 분할' — 단축어 입력을 '새로운 줄' 기준으로<br>
+          2. '목록에서 항목 가져오기' — 첫 번째 항목 → 변수 '제목'<br>
+          3. '목록에서 항목 가져오기' — 두 번째 항목 → 변수 '날짜'<br>
+          4. '미리 알림 찾기' — 제목이 '제목'과 같음, 완료되지 않음<br>
+          5. '각 항목을 반복' — 4번 미리알림마다<br>
+          &nbsp;&nbsp;'미리 알림 세부사항 가져오기'(마감일) → '날짜 형식 지정'(사용자 지정 yyyy-MM-dd)<br>
+          &nbsp;&nbsp;'만약' 형식 지정된 날짜가 '날짜'와 같으면 → '미리 알림 설정 변경'(반복 항목을 완료함)</div>${foot}`;
         return;
       }
       if (s.page === 'sync') {
@@ -1453,8 +1463,8 @@
       let moved = '', toReminders = !!(prefs.reminders && fields.time);
       if (sheet.id) {
         const t = findTodo(sheet.id);
-        // 수정할 때는 제목·날짜·시간이 바뀐 경우에만 미리알림으로 다시 보냄 (중복 방지)
-        if (t.text === fields.text && t.date === fields.date && t.time === fields.time) toReminders = false;
+        // 수정할 때는 제목·날짜·시간·반복이 바뀐 경우에만 미리알림으로 다시 보냄 (중복 방지)
+        if (t.text === fields.text && t.date === fields.date && t.time === fields.time && repeatText(t) === repeatText(fields)) toReminders = false;
         // 한 번만 하는 할 일을 다른 날로 옮기면 완료 표시도 같이 옮김
         if (t.repeat === 'none' && sheet.repeat === 'none' && sheet.date !== sheet.origDate && t.done[sheet.origDate]) {
           delete t.done[sheet.origDate]; t.done[sheet.date] = true;
@@ -1482,12 +1492,27 @@
   }
 
   // ============ 미리알림으로 보내기 (iOS 단축어) ============
-  // 단축어 입력: 1줄 제목, 2줄 'YYYY-MM-DD HH:MM' (알람 시간), 3줄부터 메모
+  // 단축어 입력: 1줄 제목, 2줄 'YYYY-MM-DD HH:MM' (알람 시간), 3줄 반복, 4줄부터 메모
+  // 반복: '안 함' / '매일' / '매주' / '매달' / '요일 지정 월,수,금'
+  function repeatText(t) {
+    const r = t.repeat || 'none';
+    const label = (REPEATS.find(([v]) => v === r) || REPEATS[0])[1];
+    return r === 'weekdays' ? `${label} ${[...(t.days || [])].sort((a, b) => a - b).map(d => DOW[d]).join(',')}` : label;
+  }
   function sendToReminders(t) {
     const name = String(prefs.shortcutName || '').trim() || '투두보내기';
     const [y, m, d] = t.date.split('-').map(Number), [h, mi] = t.time.split(':').map(Number);
     if (new Date(y, m - 1, d, h, mi) < new Date()) { toast('지난 시간이라 미리알림에 보내지 않았어요'); return; }
-    const input = [t.text.replace(/\s*\n\s*/g, ' '), `${t.date} ${t.time}`, t.memo || ''].join('\n').trimEnd();
+    const input = [t.text.replace(/\s*\n\s*/g, ' '), `${t.date} ${t.time}`, repeatText(t), t.memo || ''].join('\n').trimEnd();
+    runShortcut(name, input);
+  }
+  // 체크해서 완료하면 같은 제목·같은 날짜의 미리알림도 완료로
+  // 단축어 입력: 1줄 제목, 2줄 'YYYY-MM-DD' (체크한 날)
+  function completeInReminders(t, day) {
+    const name = String(prefs.doneShortcutName || '').trim() || '투두완료';
+    runShortcut(name, [t.text.replace(/\s*\n\s*/g, ' '), day].join('\n'));
+  }
+  function runShortcut(name, input) {
     const url = `shortcuts://run-shortcut?name=${encodeURIComponent(name)}&input=text&text=${encodeURIComponent(input)}`;
     if (pushTimer) push(true); // 단축어 앱으로 넘어가기 전에 서버 저장 먼저
     setTimeout(() => { location.href = url; }, 150);
@@ -1518,7 +1543,9 @@
       case 'toggle': {
         const t = findTodo(id);
         if (t.done[selected]) delete t.done[selected]; else t.done[selected] = true;
-        save(); break;
+        save();
+        if (t.done[selected] && t.time && prefs.reminders) completeInReminders(t, selected);
+        break;
       }
       case 'filter': filter = filter === id ? 'all' : id; break; // 고른 카테고리를 다시 누르면 전체로
       case 'openSettings': return openSheet({ type: 'settings' }, false);
@@ -1600,8 +1627,10 @@
       case 'sheetImp':
         syncText(); sheet.important = !sheet.important; renderSheet();
         return toast(sheet.important ? '중요 표시를 했어요' : '중요 표시를 뺐어요');
-      case 'sheetTimeToggle': // 켜면 오전 9:00부터
-        sheet.time = sheet.time ? null : '09:00';
+      case 'sheetTimeToggle': { // 켜면 지금 시각부터
+        const now = new Date();
+        sheet.time = sheet.time ? null : `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      }
         return rerenderSheet();
       case 'sheetRepeat': sheet.repeat = v; return rerenderSheet();
       case 'sheetUntil': sheet.until = v || null; return rerenderSheet();
