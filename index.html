@@ -1209,7 +1209,8 @@
           4. '미리 알림 찾기' — 제목이 2번과 같음, 마감일이 3번과 같음, 1개 → '만약' 미리 알림이 값이 없음일 때만 5번<br>
           5. '새로운 미리알림 추가' — 제목은 2번, '알림 받기' 켜고 날짜는 3번 (이미 있으면 다시 만들지 않음)<br>
           세 번째 줄은 반복이에요('안 함', '매일', '매주', '매달', '요일 지정 월,수,금'). 필요하면 '목록에서 항목 가져오기'(인덱스 3)와 '만약'으로 미리알림 반복을 정하세요.<br>
-          네 번째 줄부터는 메모예요(메모가 없으면 공백 한 칸이라 항상 4줄 이상이에요). 필요하면 '목록에서 항목 가져오기'(범위 4~끝)로 미리알림 메모에 넣으세요.<br><br>
+          네 번째 줄은 예전 제목, 다섯 번째 줄은 예전 시간이에요(수정할 때 예전 미리알림을 찾는 데 쓰세요. 새로 만들 때는 지금 제목·시간과 같아요).<br>
+          여섯 번째 줄부터는 메모예요(메모가 없으면 공백 한 칸이라 항상 6줄 이상이에요). 필요하면 '목록에서 항목 가져오기'(범위 6~끝)로 미리알림 메모에 넣으세요.<br><br>
           시간을 정한 할 일을 체크하거나 체크를 풀면 'done shortcut' 이름의 단축어를 실행해서 제목과 날짜가 같은 미리알림을 완료(또는 미완료)로 바꿔요. 단축어 입력은 1줄 제목, 2줄 그날 00:00, 3줄 그날 23:59, 4줄 '완료' 또는 '미완료'예요.<br>
           1. '텍스트 분할' — 단축어 입력을 '새로운 줄' 기준으로<br>
           2. '목록에서 항목 가져오기' — 첫 번째 항목 → 변수 '제목'<br>
@@ -1461,9 +1462,10 @@
       const until = sheet.repeat !== 'none' && sheet.until ? sheet.until : null;
       if (until && until < sheet.date) { toast('끝나는 날은 시작하는 날 이후로 골라 주세요'); return; }
       const fields = { text, memo: sheet.memo || '', important: !!sheet.important, hideInMonth: !!sheet.hideInMonth, catId: sheet.catId || null, date: sheet.date, time: sheet.time || null, repeat: sheet.repeat, days: sheet.repeat === 'weekdays' ? [...sheet.days] : [], until };
-      let moved = '', toReminders = !!(prefs.reminders && fields.time);
+      let moved = '', toReminders = !!(prefs.reminders && fields.time), prev = null;
       if (sheet.id) {
         const t = findTodo(sheet.id);
+        prev = { text: t.text, date: t.date, time: t.time || fields.time }; // 단축어가 예전 미리알림을 찾을 때 씀
         // 수정해서 저장할 때도 항상 미리알림으로 보냄 (이미 있는지는 단축어에서 확인)
         // 한 번만 하는 할 일을 다른 날로 옮기면 완료 표시도 같이 옮김
         if (t.repeat === 'none' && sheet.repeat === 'none' && sheet.date !== sheet.origDate && t.done[sheet.origDate]) {
@@ -1477,7 +1479,7 @@
       }
       save(); closeSheet();
       if (moved) toast(moved);
-      if (toReminders) sendToReminders(fields);
+      if (toReminders) sendToReminders(fields, prev);
       return;
     } else {
       if (sheet.id) Object.assign(data.categories.find(c => c.id === sheet.id), { name: text, color: sheet.color, hideInMonth: !!sheet.hideInMonth });
@@ -1492,20 +1494,23 @@
   }
 
   // ============ 미리알림으로 보내기 (iOS 단축어) ============
-  // 단축어 입력: 1줄 제목, 2줄 'YYYY-MM-DD HH:MM' (알람 시간), 3줄 반복, 4줄부터 메모
+  // 단축어 입력: 1줄 제목, 2줄 'YYYY-MM-DD HH:MM' (알람 시간), 3줄 반복, 4줄 예전 제목, 5줄 예전 시간, 6줄부터 메모
+  // 새로 만들 때는 예전 제목·시간에 지금 제목·시간을 그대로 넣음 (찾아도 없으니 새로 만들게 됨)
   // 반복: '안 함' / '매일' / '매주' / '매달' / '요일 지정 월,수,금'
   function repeatText(t) {
     const r = t.repeat || 'none';
     const label = (REPEATS.find(([v]) => v === r) || REPEATS[0])[1];
     return r === 'weekdays' ? `${label} ${[...(t.days || [])].sort((a, b) => a - b).map(d => DOW[d]).join(',')}` : label;
   }
-  function sendToReminders(t) {
+  function sendToReminders(t, prev) {
     const name = String(prefs.shortcutName || '').trim() || '투두보내기';
     const [y, m, d] = t.date.split('-').map(Number), [h, mi] = t.time.split(':').map(Number);
     if (new Date(y, m - 1, d, h, mi) < new Date()) { toast('지난 시간이라 미리알림에 보내지 않았어요'); return; }
-    // 메모가 없어도 4번째 줄을 꼭 보냄 (빈 줄은 단축어 '텍스트 분할'에서 사라져 인덱스 4가 없다는 에러가 남). 공백 한 칸이라 미리알림 메모에는 안 보임
+    const p = prev || t;
+    // 메모가 없어도 6번째 줄을 꼭 보냄 (빈 줄은 단축어 '텍스트 분할'에서 사라져 인덱스 에러가 남). 공백 한 칸이라 미리알림 메모에는 안 보임
     const memo = String(t.memo || '').trim() ? t.memo : ' ';
-    const input = [t.text.replace(/\s*\n\s*/g, ' '), `${t.date} ${t.time}`, repeatText(t), memo].join('\n');
+    const one = x => x.replace(/\s*\n\s*/g, ' ');
+    const input = [one(t.text), `${t.date} ${t.time}`, repeatText(t), one(p.text), `${p.date} ${p.time}`, memo].join('\n');
     runShortcut(name, input);
   }
   // 체크하면 같은 제목·같은 날짜의 미리알림도 완료로, 체크를 풀면 미완료로
