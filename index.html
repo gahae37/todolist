@@ -693,7 +693,7 @@
   // 동기화 코드를 넣으면 켜지고, 없으면 예전처럼 이 폰에만 저장됨. 폰 저장소는 오프라인용 사본으로 계속 씀.
   // ============ 꾸미기 설정 (이 기기에만 저장) ============
   const PREFKEY = 'todolist.prefs';
-  const prefs = { name: '', weekStart: 0, reminders: false, shortcutName: '투두보내기', doneShortcutName: '투두완료' };
+  const prefs = { name: '', weekStart: 0, reminders: false, shortcutName: '투두보내기', doneShortcutName: '투두완료', deleteShortcutName: '투두삭제' };
   const weekCol = d => (d.getDay() - prefs.weekStart + 7) % 7; // 달력에서 몇 번째 칸인지
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREFKEY) || '{}')); } catch {}
   const savePrefs = () => { try { localStorage.setItem(PREFKEY, JSON.stringify(prefs)); } catch {} };
@@ -1200,6 +1200,7 @@
             <button class="switch${prefs.reminders ? ' on' : ''}" data-action="toggleReminders" role="switch" aria-checked="${prefs.reminders}" aria-label="send to reminders"></button></div>
           <label class="line"><span>shortcut name</span><input type="text" data-pref="shortcutName" maxlength="40" placeholder="투두보내기" value="${esc(prefs.shortcutName)}" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="done"></label>
           <label class="line"><span>done shortcut</span><input type="text" data-pref="doneShortcutName" maxlength="40" placeholder="투두완료" value="${esc(prefs.doneShortcutName)}" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="done"></label>
+          <label class="line"><span>delete shortcut</span><input type="text" data-pref="deleteShortcutName" maxlength="40" placeholder="투두삭제" value="${esc(prefs.deleteShortcutName)}" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="done"></label>
         </div>
         <div class="hint">켜 두면 시간을 정한 할 일을 저장할 때 단축어를 실행해서 미리알림에 알람 시간까지 넣어요. 새로 만들 때도, 수정해서 저장할 때도 보내요.<br><br>
           단축어 앱에서 위 이름으로 단축어를 만들어 주세요.<br>
@@ -1218,7 +1219,15 @@
           4. '목록에서 항목 가져오기' — 세 번째 항목 → '입력에서 날짜 가져오기' → 변수 '끝'<br>
           5. '목록에서 항목 가져오기' — 네 번째 항목 → 변수 '상태'<br>
           6. '미리 알림 찾기' — 제목이 '제목'과 같음, 마감일이 '시작'과 '끝' 사이, 1개<br>
-          7. '만약' 상태가 '완료'이면 '미리 알림 편집'(완료됨 켬), 그렇지 않으면 '미리 알림 편집'(완료됨 끔)</div>${foot}`;
+          7. '만약' 상태가 '완료'이면 '미리 알림 편집'(완료됨 켬), 그렇지 않으면 '미리 알림 편집'(완료됨 끔)<br><br>
+          시간을 정한 할 일을 삭제하면 'delete shortcut' 이름의 단축어를 실행해서 같은 미리알림도 삭제해요. 반복 할 일은 전부 삭제할 때만 보내요. 삭제를 되돌리면 투두보내기로 다시 만들어요. 단축어 입력은 1줄 제목, 2줄 찾을 범위 시작, 3줄 찾을 범위 끝이에요.<br>
+          1. '텍스트 분할' — 단축어 입력을 '새로운 줄' 기준으로<br>
+          2. '목록에서 항목 가져오기' — 첫 번째 항목 → 변수 '제목'<br>
+          3. '목록에서 항목 가져오기' — 두 번째 항목 → '입력에서 날짜 가져오기' → 변수 '시작'<br>
+          4. '목록에서 항목 가져오기' — 세 번째 항목 → '입력에서 날짜 가져오기' → 변수 '끝'<br>
+          5. '미리 알림 찾기' — 제목이 '제목'과 같음, 마감일이 '시작'과 '끝' 사이, 1개<br>
+          6. '만약' 5번이 값이 있음 → '미리 알림 제거'<br>
+          삭제할 때마다 확인 창이 뜨는 게 싫으면 설정 앱 → 단축어 → 고급 → '확인 없이 삭제 허용'을 켜세요.</div>${foot}`;
         return;
       }
       if (s.page === 'sync') {
@@ -1519,6 +1528,16 @@
     const name = String(prefs.doneShortcutName || '').trim() || '투두완료';
     runShortcut(name, [t.text.replace(/\s*\n\s*/g, ' '), `${day} 00:00`, `${day} 23:59`, done ? '완료' : '미완료'].join('\n'));
   }
+  // 할 일을 지우면 같은 미리알림도 삭제. 단축어 입력: 1줄 제목, 2줄 찾을 범위 시작, 3줄 찾을 범위 끝 ('YYYY-MM-DD HH:MM')
+  // 한 번만 하는 할 일은 알람 시간 ~ 1분 뒤, 반복 할 일은 시작 날짜부터 10년 뒤까지 (미리알림 반복은 완료할 때마다 마감일이 뒤로 밀림)
+  function deleteInReminders(t) {
+    const name = String(prefs.deleteShortcutName || '').trim() || '투두삭제';
+    const [y, m, d] = t.date.split('-').map(Number), [h, mi] = t.time.split(':').map(Number);
+    const fmt = x => `${keyOf(x)} ${pad(x.getHours())}:${pad(x.getMinutes())}`;
+    const start = new Date(y, m - 1, d, h, mi);
+    const end = t.repeat && t.repeat !== 'none' ? new Date(y + 10, m - 1, d, 23, 59) : new Date(y, m - 1, d, h, mi + 1);
+    runShortcut(name, [t.text.replace(/\s*\n\s*/g, ' '), fmt(t.repeat && t.repeat !== 'none' ? new Date(y, m - 1, d) : start), fmt(end)].join('\n'));
+  }
   function runShortcut(name, input) {
     const url = `shortcuts://run-shortcut?name=${encodeURIComponent(name)}&input=text&text=${encodeURIComponent(input)}`;
     if (pushTimer) push(true); // 단축어 앱으로 넘어가기 전에 서버 저장 먼저
@@ -1573,9 +1592,13 @@
       case 'importBackup': return document.getElementById('importFile').click();
       case 'undo': {
         if (!undoData) return;
+        const ids = new Set(data.todos.map(x => x.id));
         data = JSON.parse(undoData);
         save();
         toast('되돌렸어요');
+        // 삭제를 되돌리면 미리알림에서 지운 것도 다시 만듦
+        const back = data.todos.find(x => !ids.has(x.id) && x.time);
+        if (back && prefs.reminders) sendToReminders(back);
         break;
       }
       case 'openDetail': return openSheet(todoForm(findTodo(id)), false); // 할 일을 누르면 수정 + 메모 한 번에
@@ -1604,6 +1627,7 @@
         const before = JSON.stringify(data);
         data.todos = data.todos.filter(x => x.id !== t.id);
         save(); closeSheet();
+        if (t.time && prefs.reminders) deleteInReminders(t);
         return toast('할 일을 삭제했어요', before);
       }
       case 'confirmYes': return sheet.onOk();
@@ -1617,6 +1641,8 @@
         else if (action === 'delAfter' && k > t.date) { t.until = addDays(k, -1); msg = `${md(k)}부터 삭제했어요`; }
         else data.todos = data.todos.filter(x => x.id !== t.id);
         save(); closeSheet();
+        // 할 일이 통째로 없어졌을 때만 미리알림도 삭제 (하루만/이후만 지우면 미리알림은 그대로)
+        if (!data.todos.some(x => x.id === t.id) && t.time && prefs.reminders) deleteInReminders(t);
         return toast(msg, before);
       }
       case 'sheetShift': {
